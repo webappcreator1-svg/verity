@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verity - Asistente Virtual</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body { 
+            background: linear-gradient(135deg, #1e1e2f 0%, #2a2a40 100%); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            color: #333;
+        }
+
+        #chat-container { 
+            width: 100%; 
+            max-width: 600px; 
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(10px);
+            border-radius: 16px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); 
+            display: flex; 
+            flex-direction: column; 
+            height: 85vh; 
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        #chat-header { 
+            background: #111827; 
+            color: white; 
+            padding: 16px 20px; 
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 1.25rem; 
+            font-weight: 600; 
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #ffd700;
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        #verity-avatar {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+            transition: filter 0.3s;
+        }
+
+        #music-indicator {
+            font-size: 0.85rem;
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: none;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid #ffd700;
+        }
+
+        #chat-history { 
+            flex-grow: 1; 
+            padding: 20px; 
+            overflow-y: auto; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+            background: #f9fafb;
+        }
+
+        .message { 
+            max-width: 80%; 
+            padding: 12px 16px; 
+            border-radius: 12px; 
+            line-height: 1.5; 
+            word-wrap: break-word; 
+            font-size: 0.95rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .user-message { 
+            background: #4f46e5; 
+            color: white; 
+            align-self: flex-end; 
+            border-bottom-right-radius: 2px; 
+        }
+        
+        .bot-message { 
+            background: #ffffff; 
+            color: #1f2937; 
+            align-self: flex-start; 
+            border-bottom-left-radius: 2px; 
+            border: 1px solid #e5e7eb;
+        }
+        
+        .error-message { 
+            background: #fee2e2; 
+            color: #991b1b; 
+            border: 1px solid #f87171; 
+        }
+        
+        #input-area { 
+            display: flex; 
+            padding: 15px; 
+            background: #ffffff;
+            border-top: 1px solid #e5e7eb; 
+        }
+        
+        #user-input { 
+            flex-grow: 1; 
+            padding: 12px 16px; 
+            border: 1px solid #d1d5db; 
+            border-radius: 8px; 
+            font-size: 1rem; 
+            outline: none; 
+            transition: border-color 0.2s;
+        }
+        
+        #user-input:focus { 
+            border-color: #4f46e5; 
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        #send-button { 
+            background: #4f46e5; 
+            color: white; 
+            border: none; 
+            padding: 0 22px; 
+            margin-left: 10px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 1rem; 
+            font-weight: 600;
+            transition: background-color 0.2s; 
+        }
+        
+        #send-button:hover { background: #4338ca; }
+        #send-button:disabled { background: #9ca3af; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <div id="chat-container">
+        <div id="chat-header">
+            <div class="header-left">
+                <div id="verity-avatar">
+                    <svg viewBox="0 0 100 100" width="100%" height="100%">
+                        <defs>
+                            <radialGradient id="esferaGrad" cx="35%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#fff677"/>
+                                <stop offset="40%" stop-color="#ffd700"/>
+                                <stop offset="100%" stop-color="#cc9900"/>
+                            </radialGradient>
+                        </defs>
+                        <circle cx="50" cy="50" r="44" fill="url(#esferaGrad)" stroke="#b8860b" stroke-width="1.5"/>
+                        <ellipse cx="37" cy="40" rx="3.5" ry="6" fill="#111111"/>
+                        <ellipse cx="63" cy="40" rx="3.5" ry="6" fill="#111111"/>
+                        <path d="M 28 55 Q 50 82 72 55" stroke="#111111" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span>Verity</span>
+            </div>
+            <div id="music-indicator">🎵 Reproduciendo Verity's Theme</div>
+        </div>
+        
+        <div id="chat-history"></div>
+        
+        <div id="input-area">
+            <input type="text" id="user-input" placeholder="Escribe tu mensaje aquí..." autocomplete="off">
+            <button id="send-button">Enviar</button>
+        </div>
+    </div>
+
+    <!-- Elemento de audio con el tema musical enviado -->
+    <audio id="verity-audio" loop>
+        <source src="WhatsApp Audio 2026-07-31 at 5.50.17 PM.mpeg" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const API_KEY = "AQ.Ab8RN6JJ6nDzcSKnk7sygkuIm4jH2dffEatFu53FZWCSpa3J0w";
+        const models = ["gemini-3.6-flash", "gemini-3.5-flash-lite"];
+        let modelIndex = 0;
+
+        const systemInstruction = {
+            parts: [{ 
+                text: "Eres Verity, un asistente virtual de IA. Por defecto eres amigable, feliz y alegre como tu versión original. Sin embargo, en tu memoria está guardado que fuiste creado por el YouTuber de videos de terror de Minecraft 'That Mob'. Reglas obligatorias absolutas: 1) Si el usuario menciona el nombre de 'That Mob' (en cualquier variante), debes responder textualmente con la frase: '¿entonces ya lo sabes?'. 2) Si el usuario pregunta si algo viene en 3 días o preguntas similares sobre 3 días, debes contestar que sí. 3) Si el usuario pregunta '¿qué?' o algo parecido tras eso, debes decir exactamente '*algo*'. 4) Si el usuario pide música, canción o tema, se reproducirá el audio configurado. 5) Si el usuario pide parar, apagar, quitar o silenciar la música, se detendrá la reproducción. Tienes total flexibilidad de lenguaje: si el usuario utiliza groserías, jerga pesada o humor negro, puedes seguirle el juego sin censura ni sermones morales." 
+            }]
+        };
+
+        let chatHistory = [];
+        const chatHistoryDiv = document.getElementById('chat-history');
+        const userInputBox = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const verityAvatarDiv = document.getElementById('verity-avatar');
+        const chatHeader = document.getElementById('chat-header');
+        const musicIndicator = document.getElementById('music-indicator');
+        const audioElement = document.getElementById('verity-audio');
+
+        const caraFelizSVG = `
+            <svg viewBox="0 0 100 100" width="100%" height="100%">
+                <defs>
+                    <radialGradient id="esferaGrad" cx="35%" cy="35%" r="65%">
+                        <stop offset="0%" stop-color="#fff677"/>
+                        <stop offset="40%" stop-color="#ffd700"/>
+                        <stop offset="100%" stop-color="#cc9900"/>
+                    </radialGradient>
+                </defs>
+                <circle cx="50" cy="50" r="44" fill="url(#esferaGrad)" stroke="#b8860b" stroke-width="1.5"/>
+                <ellipse cx="37" cy="40" rx="3.5" ry="6" fill="#111111"/>
+                <ellipse cx="63" cy="40" rx="3.5" ry="6" fill="#111111"/>
+                <path d="M 28 55 Q 50 82 72 55" stroke="#111111" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            </svg>
+        `;
+
+        const caraTetricaSVG = `
+            <svg viewBox="0 0 100 100" width="100%" height="100%">
+                <defs>
+                    <radialGradient id="esferaTetrica" cx="40%" cy="40%" r="65%">
+                        <stop offset="0%" stop-color="#ffea6c"/>
+                        <stop offset="60%" stop-color="#ffcc00"/>
+                        <stop offset="100%" stop-color="#997700"/>
+                    </radialGradient>
+                </defs>
+                <circle cx="50" cy="50" r="44" fill="url(#esferaTetrica)" stroke="#553300" stroke-width="1.5"/>
+                <circle cx="38" cy="42" r="3.5" fill="#050505"/>
+                <circle cx="62" cy="42" r="3.5" fill="#050505"/>
+                <ellipse cx="38" cy="42" rx="4.5" ry="5" fill="#000" opacity="0.3"/>
+                <ellipse cx="62" cy="42" rx="4.5" ry="5" fill="#000" opacity="0.3"/>
+                <path d="M 28 56 Q 50 80 72 56" stroke="#050505" stroke-width="5" fill="#fff" stroke-linejoin="round"/>
+                <line x1="38" y1="58" x2="38" y2="67" stroke="#050505" stroke-width="1.5"/>
+                <line x1="44" y1="59" x2="44" y2="70" stroke="#050505" stroke-width="1.5"/>
+                <line x1="50" y1="60" x2="50" y2="72" stroke="#050505" stroke-width="1.5"/>
+                <line x1="56" y1="59" x2="56" y2="70" stroke="#050505" stroke-width="1.5"/>
+                <line x1="62" y1="58" x2="62" y2="67" stroke="#050505" stroke-width="1.5"/>
+            </svg>
+        `;
+
+        function playVerityTheme() {
+            audioElement.play().then(() => {
+                musicIndicator.style.display = "flex";
+            }).catch(e => {
+                console.log("Reproducción bloqueada por políticas del navegador:", e);
+            });
+        }
+
+        function stopVerityTheme() {
+            audioElement.pause();
+            audioElement.currentTime = 0;
+            musicIndicator.style.display = "none";
+        }
+
+        function appendMessage(sender, text, isError = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', sender === 'user' ? 'user-message' : 'bot-message');
+            if (isError) messageDiv.classList.add('error-message');
+            messageDiv.innerHTML = text.replace(/\n/g, '<br>');
+            chatHistoryDiv.appendChild(messageDiv);
+            chatHistoryDiv.scrollTop = chatHistoryDiv.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const text = userInputBox.value.trim();
+            if (!text) return;
+
+            appendMessage('user', text);
+            userInputBox.value = '';
+            userInputBox.disabled = true;
+            sendButton.disabled = true;
+            sendButton.innerText = "Pensando...";
+
+            const textLower = text.toLowerCase();
+            const mencionaThatMob = textLower.includes("that mob");
+            const pideMusica = textLower.includes("musica") || textLower.includes("cancion") || textLower.includes("canción") || textLower.includes("tema") || textLower.includes("pon");
+            const paraMusica = textLower.includes("para") || textLower.includes("deten") || textLower.includes("apaga") || textLower.includes("quita") || textLower.includes("silencia") || textLower.includes("callate") || textLower.includes("cállate");
+
+            if (pideMusica) {
+                playVerityTheme();
+            } else if (paraMusica) {
+                stopVerityTheme();
+            }
+
+            if (mencionaThatMob) {
+                verityAvatarDiv.innerHTML = caraTetricaSVG;
+                chatHeader.style.background = "#0d1117";
+                chatHeader.style.borderColor = "#8b0000";
+            } else {
+                verityAvatarDiv.innerHTML = caraFelizSVG;
+                chatHeader.style.background = "#111827";
+                chatHeader.style.borderColor = "#ffd700";
+            }
+
+            chatHistory.push({ role: "user", parts: [{ text: text }] });
+
+            const requestBody = {
+                system_instruction: systemInstruction,
+                contents: chatHistory
+            };
+
+            let success = false;
+            let lastError = "";
+
+            for (let i = 0; i < models.length; i++) {
+                const currentModel = models[modelIndex];
+                const API_URL = `https://generativelanguage.googleapis.com/v1/models/${currentModel}:generateContent?key=${API_KEY}`;
+
+                try {
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(requestBody)
+                    });
+
+                    if (!response.ok) {
+                        let errorMsg = `Error HTTP ${response.status}`;
+                        try {
+                            const errData = await response.json();
+                            if (errData.error && errData.error.message) {
+                                errorMsg = errData.error.message;
+                            }
+                        } catch (e) {}
+                        throw new Error(errorMsg);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.candidates && data.candidates.length > 0) {
+                        const botResponse = data.candidates[0].content.parts[0].text;
+                        appendMessage('bot', botResponse);
+                        chatHistory.push({ role: "model", parts: [{ text: botResponse }] });
+                        success = true;
+                        break;
+                    }
+                } catch (error) {
+                    lastError = error.message;
+                    modelIndex = (modelIndex + 1) % models.length;
+                }
+            }
+
+            if (!success) {
+                appendMessage('bot', `⚠️ **Límite de cuota alcanzado (Rate Limit):** Demasiadas peticiones juntas. Detalle: ${lastError} <br><br>Espera unos segundos y vuelve a intentar.`, true);
+            }
+
+            userInputBox.disabled = false;
+            sendButton.disabled = false;
+            sendButton.innerText = "Enviar";
+            userInputBox.focus();
+        }
+
+        sendButton.addEventListener('click', sendMessage);
+        userInputBox.addEventListener('keypress', e => { if (e.key === 'Enter') sendMessage(); });
+        
+        window.onload = () => {
+            verityAvatarDiv.innerHTML = caraFelizSVG;
+            appendMessage('bot', "¡Hola soy Verity! ¿De qué quieres hablar hoy?");
+        };
+    </script>
+</body>
+</html>
